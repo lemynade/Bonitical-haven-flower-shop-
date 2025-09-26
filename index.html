@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Botanical Haven 🌸</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root{
+      --brand:#c2185b;
+      --brand-dark:#880e4f;
+      --bg:#fff0f6;
+      --card:#ffffff;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter, Arial, Helvetica, sans-serif;
+      background:var(--bg);
+      color:#222;
+      display:flex;
+      flex-direction:column;
+      min-height:100vh;
+    }
+
+    /* Header */
+    header{
+      background:var(--brand);
+      color:#fff;
+      padding:18px 12px;
+      text-align:center;
+    }
+    header h1{margin:0;font-size:20px;letter-spacing:0.5px}
+    header p{margin:6px 0 0;font-size:13px;opacity:0.95}
+
+    /* NAV - hidden until login */
+    nav{
+      display:none;
+      background:#fff;
+      border-bottom:1px solid #eee;
+      padding:10px 12px;
+      width:100%;
+    }
+    /* center nav inside a max width so it won't "lampas" on big screens */
+    .nav-inner{
+      max-width:980px;
+      margin:0 auto;
+      display:flex;
+      justify-content:center;
+      gap:28px;
+      align-items:center;
+    }
+    nav a{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      text-decoration:none;
+      color:var(--brand);
+      font-weight:600;
+      font-size:14px;
+      padding:6px 8px;
+      border-radius:8px;
+      transition:transform .15s ease, background .15s, color .15s;
+      min-width:68px;
+    }
+    nav a i{font-size:18px;margin-bottom:6px;}
+    nav a:hover{transform:translateY(-3px); background:var(--brand); color:#fff}
+    nav a.active{background:var(--brand); color:#fff}
+
+    /* main area holds pages, center auth nicely */
+    main{
+      flex:1;
+      display:flex;
+      justify-content:center;
+      align-items:flex-start; /* auth card sits a little below header */
+      padding:28px 12px;
+    }
+
+    .page{
+      width:100%;
+      max-width:980px;
+      display:none; /* show/hide via JS */
+    }
+    .page.active{display:block;}
+
+    /* auth card */
+    .auth-card{
+      width:100%;
+      max-width:420px;
+      margin:28px auto;
+      background:var(--card);
+      padding:22px;
+      border-radius:12px;
+      box-shadow:0 8px 24px rgba(0,0,0,0.08);
+      text-align:center;
+    }
+    .auth-card h2{margin:0 0 12px;color:var(--brand)}
+    .auth-card input{
+      width:100%;
+      padding:10px 12px;
+      margin:8px 0;
+      border-radius:8px;
+      border:1px solid #ddd;
+      font-size:14px;
+    }
+    .auth-card button{
+      width:100%;
+      background:var(--brand);
+      color:#fff;
+      border:none;
+      padding:10px;
+      border-radius:8px;
+      font-weight:700;
+      font-size:15px;
+      cursor:pointer;
+      margin-top:8px;
+    }
+    .auth-card small{display:block;color:#666;margin-top:8px}
+
+    /* content cards for pages */
+    .card{
+      background:var(--card);
+      padding:18px;
+      border-radius:10px;
+      box-shadow:0 6px 18px rgba(0,0,0,0.06);
+    }
+    .card h2{color:var(--brand); margin-top:0}
+
+    /* Order form styles */
+    .form-group{margin-bottom:12px}
+    label{display:block;margin-bottom:6px;font-weight:600}
+    input[type="text"], textarea, select, input[type="number"]{
+      width:100%; padding:10px 12px; border-radius:8px; border:1px solid #ddd; font-size:14px;
+    }
+    textarea{min-height:80px; resize:vertical}
+
+    .btn-primary{
+      background:var(--brand); color:#fff; border:none; padding:12px 16px; border-radius:8px; cursor:pointer; font-weight:700;
+    }
+    .btn-primary:hover{background:var(--brand-dark)}
+
+    /* gallery grid */
+    .gallery{
+      margin-top:12px;
+      display:grid;
+      grid-template-columns:repeat(auto-fill, minmax(140px,1fr));
+      gap:14px;
+    }
+    .gallery-item{
+      background:#fff; border-radius:10px; overflow:hidden; text-align:center; padding:8px; border:1px solid #eee;
+    }
+    .gallery-item img{width:100%; height:110px; object-fit:cover; display:block; border-radius:8px}
+    .gallery-item p{margin:10px 0 0; color:var(--brand); font-weight:700}
+
+    /* footer */
+    footer{
+      background:var(--brand);
+      color:#fff;
+      text-align:center;
+      padding:14px 8px;
+      margin-top:20px;
+    }
+
+    /* responsive tweaks */
+    @media (max-width:480px){
+      nav .nav-inner{gap:12px}
+      nav a{font-size:12px; min-width:56px}
+      .auth-card{margin-top:8px}
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Botanical Haven 🌸</h1>
+    <p>Order fresh flowers online & spread happiness</p>
+  </header>
+
+  <!-- NAV (hidden until login) -->
+  <nav id="mainNav" aria-hidden="true">
+    <div class="nav-inner">
+      <a id="nav-order" href="#" onclick="showPage('order');setActiveNav('nav-order')">
+        <i class="fas fa-shopping-cart"></i>Order
+      </a>
+      <a id="nav-dashboard" href="#" onclick="showPage('dashboard');setActiveNav('nav-dashboard')">
+        <i class="fas fa-chart-line"></i>Dashboard
+      </a>
+      <a id="nav-inventory" href="#" onclick="showPage('inventory');setActiveNav('nav-inventory')">
+        <i class="fas fa-box"></i>Inventory
+      </a>
+      <a id="nav-gallery" href="#" onclick="showPage('gallery');setActiveNav('nav-gallery')">
+        <i class="fas fa-image"></i>Gallery
+      </a>
+      <a id="nav-receipt" href="#" onclick="showPage('receipt');setActiveNav('nav-receipt')">
+        <i class="fas fa-receipt"></i>Receipt
+      </a>
+    </div>
+  </nav>
+
+  <main>
+    <!-- REGISTER PAGE (shown first) -->
+    <section id="register" class="page active" aria-label="register page">
+      <div class="auth-card">
+        <h2>Create an Account</h2>
+        <input id="regEmail" type="email" placeholder="Enter Gmail (example@gmail.com)" />
+        <input id="regPass" type="password" placeholder="Enter password (min 4 chars)" />
+        <button onclick="register()">Register</button>
+        <small id="regMsg"></small>
+      </div>
+    </section>
+
+    <!-- LOGIN PAGE -->
+    <section id="login" class="page" aria-label="login page">
+      <div class="auth-card">
+        <h2>Login</h2>
+        <input id="logEmail" type="email" placeholder="Enter Gmail" />
+        <input id="logPass" type="password" placeholder="Enter Password" />
+        <button onclick="login()">Login</button>
+        <small id="logMsg"></small>
+      </div>
+    </section>
+
+    <!-- ORDER PAGE -->
+    <section id="order" class="page" aria-label="order page">
+      <div class="card">
+        <h2>Place Your Order</h2>
+        <div class="form-group">
+          <label>Name</label>
+          <input id="custName" type="text" placeholder="Full name" />
+        </div>
+        <div class="form-group">
+          <label>Address</label>
+          <textarea id="custAddress" placeholder="Delivery address"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Choose Flower</label>
+          <select id="flower">
+            <option value="550">🌹 Rose - ₱550</option>
+            <option value="660">🌻 Sunflower - ₱660</option>
+            
+            <option value="550">🌷 Tulip - ₱550</option>
+            <option value="450">🌸 Orchid - ₱450</option>
+            <option value="500">🌺 Lilac - ₱500</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Quantity</label>
+          <input id="qty" type="number" min="1" value="1" />
+        </div>
+        <div class="form-group">
+          <label>Payment Method</label>
+          <select id="payment">
+            <option>Cash on Delivery</option>
+            <option>GCash</option>
+            <option>Credit/Debit Card</option>
+          </select>
+        </div>
+        <div style="text-align:right">
+          <button class="btn-primary" onclick="placeOrder()">Confirm Order</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="page" aria-label="dashboard page">
+      <div class="card">
+        <h2>Sales Dashboard</h2>
+        <p>Total Sales: ₱<span id="sales">0</span></p>
+        <p>Total Orders: <span id="orders">0</span></p>
+        <p>Best Seller: <span id="bestseller">N/A</span></p>
+      </div>
+    </section>
+
+    <!-- INVENTORY -->
+    <section id="inventory" class="page" aria-label="inventory page">
+      <div class="card">
+        <h2>Inventory</h2>
+        <table style="width:100%;border-collapse:collapse">
+          <thead style="text-align:left">
+            <tr><th>Flower</th><th>Stock</th><th>Price</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Rose</td><td id="stock-rose">5880</td><td>₱150</td></tr>
+            <tr><td>Sunflower</td><td  id="stock-bq">2230</td><td>₱200</td></tr>
+            <tr><td>Tulip</td><td id="stock-tulip">1556</td><td>₱250</td></tr>
+            <tr><td>Orchid</td><td id="stock-orchid">1100</td><td>₱300</td></tr>
+            <tr><td>Lilac</td><td id="stock-lilac">700</td><td>₱350</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section id="gallery" class="page" aria-label="gallery page">
+      <div class="card">
+        <h2>Gallery</h2>
+        <div class="gallery">
+          <div class="gallery-item"><img src="https://imgur.com/a/xMrhY8L.jpg" alt="Rose"><p>Rose</p></div>
+          <div class="gallery-item"><img src="https://imgur.com/a/tIUgVJx.jpg" alt="Sunflower"><p>Sunflower</p></div>
+          <div class="gallery-item"><img 
+          <div class="gallery-item"><img src="https://imgur.com/a/9T2u2dn.jpg" alt="Tulip"><p>Tulip</p></div>
+          <div class="gallery-item"><img src="https://imgur.com/a/iIw70Rg#CBw6zpG.jpg" alt="Orchid"><p>Orchid</p></div>
+          <div class="gallery-item"><img src="https://imgur.com/a/iIw70Rg.jpg" alt="Lilac"><p>Lilac</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECEIPT -->
+    <section id="receipt" class="page" aria-label="receipt page">
+      <div class="card">
+        <h2>Receipt</h2>
+        <div id="receiptContent">No orders yet.</div>
+        <div style="margin-top:12px;text-align:right">
+          <button class="btn-primary" onclick="window.print()">Print / Save</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>© 2025 Botanical Haven • Made with ❤️</p>
+  </footer>
+
+  <script>
+    // simple in-memory user store for demo (no backend)
+    let registered = null;
+    let sales = { total:0, orders:0, counts: {} };
+
+    // utility - show a page and set nav active
+    function showPage(id){
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const el = document.getElementById(id);
+      if(el) el.classList.add('active');
+      // update active nav
+      document.querySelectorAll('#mainNav a').forEach(a=>a.classList.remove('active'));
+      const navMap = { order:'nav-order', dashboard:'nav-dashboard', inventory:'nav-inventory', gallery:'nav-gallery', receipt:'nav-receipt' };
+      const navId = navMap[id];
+      if(navId){
+        const navEl = document.getElementById(navId);
+        if(navEl) navEl.classList.add('active');
+      }
+      // scroll top a little on mobile so header not covering content
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    // registration
+    function register(){
+      const email = document.getElementById('regEmail').value.trim();
+      const pass = document.getElementById('regPass').value;
+      const msg = document.getElementById('regMsg');
+      msg.textContent = '';
+      if(!email || !pass){ msg.textContent = 'Please fill both fields.'; return; }
+      if(!email.endsWith('@gmail.com')){ msg.textContent = 'Please use a Gmail address (example@gmail.com).'; return; }
+      if(pass.length < 4){ msg.textContent = 'Password must be at least 4 characters.'; return; }
+      registered = {email, pass};
+      msg.style.color = 'green';
+      msg.textContent = 'Account created. Proceed to login.';
+      // show login
+      setTimeout(()=>{ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById('login').classList.add('active'); }, 600);
+    }
+
+    // login
+    function login(){
+      const email = document.getElementById('logEmail').value.trim();
+      const pass = document.getElementById('logPass').value;
+      const msg = document.getElementById('logMsg');
+      msg.textContent = '';
+      if(!registered){ msg.textContent = 'No account exists. Please register first.'; return; }
+      if(email === registered.email && pass === registered.pass){
+        msg.style.color = 'green';
+        msg.textContent = 'Login successful!';
+        // show nav and Order page
+        document.getElementById('mainNav').style.display = 'block';
+        // hide auth pages completely (so they won't show)
+        document.getElementById('register').classList.remove('active');
+        document.getElementById('login').classList.remove('active');
+        // show order
+        showPage('order');
+      } else {
+        msg.style.color = 'red';
+        msg.textContent = 'Wrong email or password.';
+      }
+    }
+
+    // place order
+    function placeOrder(){
+      const name = document.getElementById('custName').value.trim();
+      const address = document.getElementById('custAddress').value.trim();
+      const flowerSel = document.getElementById('flower');
+      const flowerText = flowerSel.options[flowerSel.selectedIndex].text;
+      const price = parseInt(flowerSel.value);
+      const qty = parseInt(document.getElementById('qty').value) || 0;
+      const payment = document.getElementById('payment').value;
+
+      if(!name || !address || qty <= 0){
+        alert('Please fill name, address and valid quantity.');
+        return;
+      }
+
+      const total = price * qty;
+      sales.total += total;
+      sales.orders += 1;
+      sales.counts[flowerText] = (sales.counts[flowerText] || 0) + qty;
+
+      // update dashboard values
+      document.getElementById('sales').textContent = sales.total;
+      document.getElementById('orders').textContent = sales.orders;
+      // best seller
+      const best = Object.keys(sales.counts).reduce((a,b) => sales.counts[a] > sales.counts[b] ? a : b, Object.keys(sales.counts)[0] || 'N/A');
+      document.getElementById('bestseller').textContent = best || 'N/A';
+
+      // update receipt
+      document.getElementById('receiptContent').innerHTML = `
+        <h3>Order Receipt</h3>
+        <p><strong>Name:</strong> ${name}</p>
+        <p><strong>Address:</strong> ${address}</p>
+        <p><strong>Item:</strong> ${flowerText}</p>
+        <p><strong>Quantity:</strong> ${qty}</p>
+        <p><strong>Payment:</strong> ${payment}</p>
+        <h3>Total: ₱${total}</h3>
+        <p style="color:green"><strong>Status:</strong> Confirmed</p>
+      `;
+
+      // go to receipt
+      showPage('receipt');
+      alert('Order placed! Receipt is shown.');
+    }
+
+    // link nav IDs for active toggling
+    document.getElementById('nav-order')?.addEventListener('click', ()=>setActiveNav('nav-order'));
+    function setActiveNav(id){
+      document.querySelectorAll('#mainNav a').forEach(a=>a.classList.remove('active'));
+      const el = document.getElementById(id);
+      if(el) el.classList.add('active');
+    }
+
+    // keep auth visible on load (register)
+    window.addEventListener('load', () => {
+      // ensure register visible
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('register').classList.add('active');
+    });
+  </script>
+</body>
+</html>
